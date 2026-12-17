@@ -206,7 +206,10 @@ public class InAppWebViewManager extends ChannelDelegateImpl {
   public void dispose() {
     super.dispose();
     Collection<FlutterWebView> flutterWebViews = keepAliveWebViews.values();
-    for (FlutterWebView flutterWebView : flutterWebViews) {
+    // EasyPOS patch: disposeKeepAlive() đặt value = null trong map, nên khi
+    // Activity bị hủy sau đó vòng lặp này gặp null → NullPointerException.
+    for (FlutterWebView flutterWebView : new java.util.ArrayList<>(flutterWebViews)) {
+      if (flutterWebView == null) continue;
       String keepAliveId = flutterWebView.keepAliveId;
       if (keepAliveId != null) {
         disposeKeepAlive(flutterWebView.keepAliveId);
